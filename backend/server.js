@@ -11,7 +11,7 @@ app.use(cors())
 
 app.use("/issues", issueRoutes)
 
-app.listen(PORT)
+
 
 app.listen(PORT, () =>{
     console.log(`Server running on port ${PORT}`)
