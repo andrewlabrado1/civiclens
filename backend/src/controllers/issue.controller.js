@@ -1,6 +1,6 @@
 const Issue = require("../models/Issue")
 
-// controller that will give us all issues
+//*controller that will give us all issues
 async function getAllIssues(req, res){
     try{
         const foundIssues = await Issue.findAll()
@@ -15,7 +15,7 @@ async function getAllIssues(req, res){
     }
 }
 
-//controller finding one issue
+//*controller finding one issue
 async function getIssueById(req, res){
     // read the id from the url
     const id = Number(req.params.id)
@@ -45,7 +45,7 @@ async function getIssueById(req, res){
     }
 }
 
-//controller for creating community issues
+//*controller for creating community issues
 async function createIssue(req,res){
     //extract the submitted data
     const { title, description, category } = req.body ?? {}
@@ -69,10 +69,16 @@ async function createIssue(req,res){
     }
 
     try{
+        if (!Number.isInteger(req.user?.id)) {
+            return res.status(401).json({
+                message: "Invalid authenticated user"
+            })
+        }
         const newIssue = await Issue.create({
             title: title.trim(),
             description: description.trim(),
-            category: category.trim()
+            category: category.trim(),
+            userId: req.user.id
         })
         return res.status(201).json(newIssue)
     } catch(error){
@@ -84,6 +90,7 @@ async function createIssue(req,res){
     }
 }
 
+//* controller for updating issues
 async function updateIssue(req,res){
     // get and convert requested issue id
     const id = Number(req.params.id)
@@ -101,6 +108,11 @@ async function updateIssue(req,res){
         if(!foundIssue){
             return res.status(404).json({ 
                 message: "Issue not found"
+            })
+        }
+        if(foundIssue.userId !== req.user.id){
+            return res.status(403).json({
+                message: "You do not have permission to update the issue"
             })
         }
         // read given statu
@@ -134,6 +146,7 @@ async function updateIssue(req,res){
     })
     }
 }
+//* controller for deleting issues
 async function deleteIssue(req,res){
     //get issue id
     const id = Number(req.params.id)
@@ -151,6 +164,11 @@ async function deleteIssue(req,res){
     if(!foundIssue){
         return res.status(404).json({ 
             message: "Issue not found"
+        })
+    }
+    if(foundIssue.userId !== req.user.id){
+        return res.status(403).json({
+            message: "You do not have permission to delete this issue"
         })
     }
     //remove the issue

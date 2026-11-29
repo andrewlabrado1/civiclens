@@ -27,6 +27,11 @@ const Issue = sequelize.define("Issue", {
         type: DataTypes.INTEGER,
         allowNull: false,
         defaultValue: 0
+    },
+
+    userId:{
+        type: DataTypes.INTEGER,
+        allowNull: true
     }
 })
 

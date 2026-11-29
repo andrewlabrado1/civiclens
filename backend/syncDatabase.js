@@ -1,5 +1,6 @@
 const sequelize = require("./src/config/database")
-require("./src/models/Issue")
+
+require("./src/models/associations")
 
 async function syncDatabase(){
     try{
