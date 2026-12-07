@@ -1,0 +1,51 @@
+
+.dashboard {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+
+.dashboard-intro {
+  margin-bottom: 48px;
+}
+
+.dashboard-intro h1 {
+  font-size: 32px;
+  margin: 0 0 12px;
+}
+
+.dashboard-intro p {
+  color: #64748b;
+  margin: 0;
+}
+
+
+.issues-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.issues-toolbar h2 {
+  font-size: 22px;
+  margin: 0;
+}
+
+
+.report-button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.report-button:hover {
+  background-color: #1d4ed8;
+}
