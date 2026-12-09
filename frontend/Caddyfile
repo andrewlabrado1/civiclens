@@ -1,0 +1,19 @@
+
+:80 {
+    encode zstd gzip
+
+    # UPDATED: Use local backend in Docker,
+    # or the public API when deployed to Fly.io.
+    handle_path /api/* {
+        reverse_proxy {$API_UPSTREAM:backend:3000} {
+            header_up Host {upstream_hostport}
+        }
+    }
+
+    # EXISTING: Support React Router page refreshes
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}
