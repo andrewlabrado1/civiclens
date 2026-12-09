@@ -7,7 +7,7 @@ const issueRoutes = require("./src/routes/issue.routes")
 const authRoutes = require("./src/routes/auth.routes")
 
 const app = express()
-const PORT = 3000
+const PORT = Number(process.env.PORT) || 3000
 
 app.use(express.json())
 app.use(cors())
