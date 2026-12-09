@@ -16,3 +16,158 @@ body{
 #root{
   min-height: 100vh;
 }
+
+
+
+
+.login-container,
+.register-container,
+.report-container {
+  width: 100%;
+  max-width: 480px;
+  margin: 24px auto 0;
+  padding: 32px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+
+.report-container {
+  max-width: 680px;
+}
+
+
+.login-container h2,
+.register-container h2,
+.report-container h2 {
+  font-size: 26px;
+  color: #0f172a;
+  margin: 0 0 8px;
+}
+
+
+.login-container > p,
+.register-container > p,
+.report-container > p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #64748b;
+  margin: 0 0 24px;
+}
+
+
+.login-container form,
+.register-container form,
+.report-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+
+.login-container form > div,
+.register-container form > div,
+.report-container form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+
+.login-container label,
+.register-container label,
+.report-container label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+
+.login-container input,
+.register-container input,
+.report-container input,
+.report-container textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0f172a;
+  font: inherit;
+  font-size: 15px;
+}
+
+
+.report-container textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+
+.login-container input:focus,
+.register-container input:focus,
+.report-container input:focus,
+.report-container textarea:focus {
+  outline: 3px solid #bfdbfe;
+  border-color: #2563eb;
+}
+
+
+.login-container button[type="submit"],
+.register-container button[type="submit"],
+.report-container button[type="submit"] {
+  padding: 13px 20px;
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-container button[type="submit"]:hover,
+.register-container button[type="submit"]:hover,
+.report-container button[type="submit"]:hover {
+  background: #1d4ed8;
+}
+
+
+.login-container button:disabled,
+.register-container button:disabled,
+.report-container button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+.login-container [role="status"],
+.login-container [role="alert"],
+.register-container [role="alert"],
+.report-container [role="alert"] {
+  margin: 0;
+  padding: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+
+@media (max-width: 600px) {
+  .login-container,
+  .register-container,
+  .report-container {
+    margin-top: 16px;
+    padding: 24px 18px;
+  }
+
+  .login-container h2,
+  .register-container h2,
+  .report-container h2 {
+    font-size: 23px;
+  }
+}

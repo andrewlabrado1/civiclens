@@ -1,65 +1,29 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router";
 import Nav from "./components/Nav";
 import IssueCard from "./components/IssueCard";
-import Login from "./components/Login";
-import ReportIssue from "./components/ReportIssue";
-import Register from "./components/Register";
+import { getIssues, deleteIssue, updateIssueStatus, getMyVotes, toggleIssueVote } from "./services/api";
+import { useAuth } from "./context/auth.Context"
 import "./App.css";
 
 function App() {
   const [issues, setIssues] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-  const [showLogin, setShowLogin] = useState(false);
-  const [auth, setAuth] = useState(null);
-  const [showReport, setShowReport] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const [deletingIssueId, setDeletingIssueId] = useState(null);
-  const[showRegister, setShowRegister] = useState(false)
-  const [registrationMessage, setRegistrationMessage] = useState("")
+  const [selectedCategory, setSelectedCategory] = useState("All")
+  const [selectedStatus, setSelectedStatus] = useState("All")
 
-  function handleLoginSuccess(loginData) {
-    setAuth({
-      user: loginData.user,
-      token: loginData.token,
-    });
-    setShowLogin(false);
-    setRegistrationMessage("")
-  }
-
-  function handleRegisterSuccess(email){
-    //dispaly on login screen
-    setShowRegister(false)
-    setShowLogin(true)
-
-    //let user know succeeded
-    setRegistrationMessage(
-      `Account created for ${email}. Please log in.`
-    )
-  }
-
-  function handleLogout() {
-    setAuth(null);
-    setShowLogin(false);
-    setShowReport(false);
-  }
-  //what happens when report an issue is clicked
-  function handleReportClick() {
-    if (!auth) {
-      //require login before showing form
-      setShowLogin(true);
-      return;
-    }
-    setShowReport(true);
-  }
-  //handle successfully created issue
-  function handleIssueCreated(newIssue) {
-    //add issue to array
-    setIssues((currentIssues) => [newIssue, ...currentIssues]);
-    //return to dashborad
-    setShowReport(false);
-  }
-
+  //shared authentication
+  const {auth, logout} = useAuth()
+  // voting state
+  const [votedIssueIds, setVotedIssueIds] = useState([])
+  const [votingIssueId, setVotingIssueID] = useState(null)
+  const [voteError, setVoteError] = useState("")
+  const[isLoadingVotes, setIsLoadingVotes] = useState(
+    Boolean(auth?.token)
+  )
   //delete an issue through express api
   async function handleDeleteIssue(issueId) {
     if (!auth) {
@@ -78,23 +42,12 @@ function App() {
     setDeletingIssueId(issueId);
 
     try {
-      //send authenticated delete req
-      const response = await fetch(`http://localhost:3000/issues/${issueId}`, {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${auth.token}`,
-        },
-      });
-      // handle unsuccessful response
-      if (!response.ok) {
-        if (response.status === 401) {
-          throw new Error("Your session has expired. Please log in again.");
-        }
-        throw new Error("Unable to delete this issue.");
-      }
+      await deleteIssue(issueId, auth.token)
       //remove issue after confrim successful deletion
       setIssues((currentIssues) =>
-        currentIssues.filter((issue) => issue.id !== issueId),
+        currentIssues.filter(
+          (issue) => issue.id !== issueId
+        )
       );
     } catch (error) {
       //dispaly deletion error
@@ -111,30 +64,13 @@ function App() {
     if (!auth) {
       throw new Error("Please log in to update an issue");
     }
+    // Call API service
+    const updatedIssue = await updateIssueStatus(
+      issueId,
+      newStatus,
+      auth.token
+    )
 
-    //send authenticated put request
-    const response = await fetch(`http://localhost:3000/issues/${issueId}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${auth.token}`,
-      },
-      body: JSON.stringify({
-        status: newStatus,
-      }),
-    });
-    //handle unsuccessfull responses
-    if (!response.ok) {
-      if (response.status === 401) {
-        throw new Error("Your session has expired. Please log in again");
-      }
-      if (response.status === 403) {
-        throw new Error("You can only update issues you created");
-      }
-      throw new Error("Unable to update issue status.");
-    }
-    //read the updated issue from express
-    const updatedIssue = await response.json();
     setIssues((currentIssues) =>
       currentIssues.map((issue) =>
         issue.id === issueId ? updatedIssue : issue,
@@ -142,19 +78,100 @@ function App() {
     );
     return updatedIssue;
   }
+  // Add or remove vote
+  async function handleToggleVote(issueId){
+    // Require auth
+    if(!auth){
+      setVoteError("Please log in to vote.")
+      return
+    }
+    //prevent duplicate requests
+    if(isLoadingVotes || votingIssueId !== null){
+      return
+    }
+    setVoteError("")
+    setVotingIssueID(issueId)
+
+    try{
+      //send request to express
+      const result = await toggleIssueVote(
+        issueId,
+        auth.token
+      )
+      // Update the issue vote count
+      setIssues((currentIssues) =>
+      currentIssues.map((issue) =>
+        issue.id === issueId
+        ?{...issue, votes: result.votes }
+        : issue
+        )
+      )
+      // Track whether user has voted
+      setVotedIssueIds((currentIds) => {
+        if(result.voted){
+          return currentIds.includes(issueId)
+          ? currentIds
+          : [...currentIds, issueId]
+        }
+
+        return currentIds.filter(
+          (id) => id !== issueId
+        )
+      })
+    } catch (error){
+      setVoteError(error.message)
+    }finally{
+      setVotingIssueID(null)
+    }
+  }
+  // clear voting state when logging out
+  function handleLogout(){
+    setVotedIssueIds([])
+    setIsLoadingVotes(false)
+    setVoteError("")
+
+    logout()
+  }
+  // load the users votes
+  useEffect(() => {
+    if(!auth?.token){
+      
+      return
+    }
+    let cancelled = false
+
+    async function loadMyVotes(){
+      setIsLoadingVotes(true)
+
+      try{
+        const issueIds = await getMyVotes(auth.token)
+
+        if(!cancelled){
+          setVotedIssueIds(issueIds)
+        }
+      } catch (error){
+        if(!cancelled){
+          setVoteError(error.message)
+        }
+      } finally {
+        if(!cancelled){
+          setIsLoadingVotes(false)
+        }
+      }
+    }
+    loadMyVotes()
+
+    return () => {
+      cancelled = true
+    }
+  }, [auth?.token])
   useEffect(() => {
     //async function for api request
     async function fetchIssues() {
       try {
-        //send GET request to express
-        const response = await fetch("http://localhost:3000/issues");
-        //check for failed http response
-        if (!response.ok) {
-          throw new Error("failed to fetch issues");
-        }
-        //convert json into js data
-        const data = await response.json();
-        //store database issues in react state
+        //Shared API service
+        const data = await getIssues()
+
         setIssues(data);
       } catch (error) {
         console.error("Error fetching issues:", error);
@@ -167,14 +184,35 @@ function App() {
     fetchIssues();
   }, []);
 
+  // filter community issues
+  const filteredIssues = issues.filter((issue) => {
+    const matchesCategory = 
+      selectedCategory === "All" ||
+      issue.category === selectedCategory
+
+    const matchesStatus = 
+      selectedStatus === "All" || 
+      issue.status === selectedStatus
+
+    return matchesCategory && matchesStatus
+  })
+
+  const categories = [
+    "All",
+    ...new Set(issues.map((issue) => issue.category))
+  ]
+
   return (
     <div>
       <Nav />
 
       <main className="dashboard">
+        {/* Auth controls */}
         {auth ? (
           <div>
-            <p>Signed in as {auth.user.email}</p>
+            <p>
+              Signed in as {auth.user.email}
+            </p>
             <button
               type="button"
               className="report-button"
@@ -184,89 +222,95 @@ function App() {
             </button>
           </div>
         ) : (
-          <button
-            type="button"
+          <Link
+            to="/login"
             className="report-button"
-            onClick={() => {
-              //if login or register is open, return to dashboard
-              if(showLogin || showRegister){
-                setShowLogin(false)
-                setShowRegister(false)
-                setRegistrationMessage("")
-              }else{
-                //otherwise open login
-                setShowLogin(true)
-                setShowRegister(false)
-                setShowReport(false)
-              }
-            }}
           >
-            {showLogin || showRegister
-            ? "Back to Dashboard"
-            : "Log In"}
-          </button>
+            Log In
+          </Link>
         )}
-        {showRegister ? (
-          <section>
-            <Register onRegisterSuccess={handleRegisterSuccess}/>
-            <button
-              type="button"
-              onClick={() => {
-                setShowRegister(false)
-                setShowLogin(true)
-              }}
-            >
-              Already have an account? Log in
-            </button>
-          </section>
-        ) : showLogin ? (
-          <section>
-            {registrationMessage && (
-              <p role="status">{registrationMessage}</p>
-            )}
-            <Login onLoginSuccess={handleLoginSuccess} />
-            <button
-              type="button"
-              onClick={() => {
-                setShowLogin(false)
-                setShowRegister(true)
-                setRegistrationMessage("")
-              }}
-              >
-                Don't have an account? Create One
-            </button>
-          </section>
-        ): showReport ? (
-          //display report form
-          <section>
-            <button type="button" onClick={() => setShowReport(false)}>
-              Back to Dashboard
-            </button>
-            {/* pass logged in user jwt to report issue */}
-            <ReportIssue
-              token={auth.token}
-              onIssueCreated={handleIssueCreated}
-            />
-          </section>
-        ) : (
-          <>
+        {/* Community Dashboard */}
             <section className="dashboard-intro">
               <h1>Community Dashboard</h1>
               <p>Discover and track issues in your community</p>
             </section>
             <section className="issues-section">
               <div className="issues-toolbar">
-                <h2>Recent Issues</h2>
-                <button
-                  type="button"
+                <h2>Community Issues</h2>
+                <Link
+                  to="/report"
                   className="report-button"
-                  onClick={handleReportClick}
-                >
+                  >
                   Report an Issue
-                </button>
+                </Link>
+              </div>
+              {/* filters */}
+              <div className="issue-filters">
+                <div>
+                  <label htmlFor="category-filter">
+                    Filter by Category
+                  </label>
+                  <select
+                    id="category-filter"
+                    value={selectedCategory}
+                    onChange={(event) => {
+                      setSelectedCategory(
+                        event.target.value
+                      )
+                    }}
+                  >
+                    {categories.map((category) => (
+                      <option
+                        key={category}
+                        value={category}
+                      >
+                        {category === "All"
+                        ? "All categories"
+                        : category}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {/* filter by status */}
+                <div>
+                  <label htmlFor="status-filter">
+                    Filter by Status
+                  </label>
+                  <select
+                    id="status-filter"
+                    value={selectedStatus}
+                    onChange={(event) => {
+                      setSelectedStatus(
+                        event.target.value
+                      )
+                    }}
+                  >
+                    <option value="All">
+                      All Statuses
+                    </option>
+                    <option value="Open">
+                      Open
+                    </option>
+                    <option value="In Progress">
+                      In Progress
+                    </option>
+                    <option value="Resolved">
+                      Resolved
+                    </option>
+                  </select>
+                </div>
               </div>
               {/* display deletion erros */}
-              {deleteError && <p role="alert">{deleteError}</p>}
+              {deleteError && (
+                <p role="alert">
+                  {deleteError}
+                  </p>
+                  )}
+                {/* display voting error */}
+                {voteError && (
+                  <p role="alert">{voteError}</p>
+                )}
+              {/* Issue list  */}
               <div className="issue-list">
                 {isLoading ? (
                   <p>Loading issues...</p>
@@ -277,8 +321,12 @@ function App() {
                     no issues reported yet. Be the first to report an issue in
                     your community.
                   </p>
+                ) : filteredIssues.length === 0? (
+                  <p>
+                    No issues match your filters. Try another category or status.
+                  </p>
                 ) : (
-                  issues.map((issue) => (
+                  filteredIssues.map((issue) => (
                     <IssueCard
                       key={issue.id}
                       id={issue.id}
@@ -290,14 +338,17 @@ function App() {
                       onDelete={handleDeleteIssue}
                       isDeleting={deletingIssueId === issue.id}
                       onUpdateStatus = {handleUpdateStatus}
+                      votes = {issue.votes ?? 0}
+                      hasVoted={votedIssueIds.includes(issue.id)}
+                      onVote={handleToggleVote}
+                      isVoting={votingIssueId === issue.id}
+                      isLoadingVotes={isLoadingVotes}
                     />
                   ))
                 )}
               </div>
             </section>
-          </>
-        )}
-      </main>
+        </main>
     </div>
   );
 }

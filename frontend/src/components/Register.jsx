@@ -1,4 +1,5 @@
 import {useState} from "react"
+import { registerUser } from "../services/api"
 
 //registration component
 function Register({onRegisterSuccess}){
@@ -26,36 +27,13 @@ function Register({onRegisterSuccess}){
         //show registration processing
         setIsSubmitting(true)
         try{
-            //send registration req to express
-            const response = await fetch(
-                "http://localhost:3000/auth/register",
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    // send only required fields
-                    body: JSON.stringify({
-                        email,
-                        password
-                    })
-                }
-            )
-            //handle unsuccessful registration
-            if(!response.ok){
-                if(response.status === 409){
-                    throw new Error(
-                        "An account with this email already exists"
-                    )
-                }
-                throw new Error(
-                    "Unable to create accoutn. Pleasee try again."
-                )
-            }
-            //read the new registered user data
-            const data = await response.json()
-            //notify app.jsx of success
+            //use shared api service
+            const data = await registerUser(email, password)
+            
+            //tell app.jsx registration succeeded
             onRegisterSuccess(data.email)
+            
+            
 
         } catch (error){
             //dispaly if failed

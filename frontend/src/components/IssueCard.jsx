@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./IssueCard.css";
+import { Link } from "react-router"
 
 function IssueCard({
     id,
@@ -10,7 +11,12 @@ function IssueCard({
     isOwner,
     onDelete,
     isDeleting,
-    onUpdateStatus
+    onUpdateStatus,
+    votes,
+    hasVoted,
+    onVote,
+    isVoting,
+    isLoadingVotes,
 }) {
     //track editing
     const [isEditing, setIsEditing] = useState(false);
@@ -56,12 +62,51 @@ function IssueCard({
     return (
         <article className="issue-card">
             <h3 className="issue-title">{title}</h3>
-
+            <Link
+                to={`/issues/${id}`}
+                className="issue-details-link"
+            >
+                View Details
+            </Link>
             <p className="issue-description">{description}</p>
 
             <p className="issue-category">Category: {category}</p>
 
-            <span className="issue-status">Status: {status}</span>
+            <span
+                className={`issue-status status-${status
+                    .toLowerCase()
+                    .replace(/\s+/g, "-")}`}
+            >
+                {status}
+            </span>
+
+            {/* voting controls */}
+            <div className="issue-voting">
+                {/* display total */}
+                <span className="issue-vote-count">
+                    {votes} {votes === 1 ? "Vote" : "Votes"}
+                </span>
+                {/* Upvote or remove */}
+                <button
+                    type="button"
+                    className={
+                        hasVoted
+                            ? "issue-vote-button is-voted"
+                            : "issue-vote-button"
+                    }
+                    onClick={() => onVote(id)}
+                    disabled={
+                        isVoting || isLoadingVotes || isDeleting
+                    }
+                    aria-pressed={hasVoted}
+                >
+                    {isVoting
+                    ? "Updating..."
+                    : hasVoted
+                        ?"▲ Upvoted"
+                        :"△ Upvote"}
+                </button>
+            </div>
             {isOwner && (
                 <div>
                     <p className="issue-owner">You Reported this issue</p>

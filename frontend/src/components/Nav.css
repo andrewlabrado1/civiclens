@@ -1,23 +1,58 @@
-.site-header{
-    background-color: white;
-    border-bottom: 1px solid #e5e7eb;
-    padding: 20px 40px;
+
+.site-header {
+    background-color: #1e3658;
+    border-bottom: 1px solid #172b47;
+    padding: 0 24px;
 }
 
-.site-nav{
+
+.site-nav {
+    max-width: 1100px;
+    margin: 0 auto;
+    min-height: 76px;
+
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 20px;
 }
 
-.nav-logo{
-    font-size: 24px;
-    font-weight: bold;
-    color: #2563eb;
+
+.nav-logo {
+    font-size: 26px;
+    font-weight: 700;
+    color: #ffffff;
     text-decoration: none;
+    letter-spacing: -0.5px;
 }
 
-.nav-label{
-    font-size: 14px;
-    color: #64748b;
+
+.nav-logo:hover {
+    color: #bfdbfe;
+}
+
+
+.nav-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: #e2e8f0;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+    .site-header {
+        padding: 0 16px;
+    }
+
+    .site-nav {
+        min-height: 64px;
+    }
+
+    .nav-logo {
+        font-size: 22px;
+    }
+
+    .nav-label {
+        font-size: 13px;
+    }
 }

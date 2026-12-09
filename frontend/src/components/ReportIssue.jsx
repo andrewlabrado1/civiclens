@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { createIssue } from "../services/api"
 
 //component for reporting community issues
 function ReportIssue({token, onIssueCreated}){
@@ -20,34 +21,15 @@ function ReportIssue({token, onIssueCreated}){
         setIsSubmitting(true)
 
         try{
-            //send protected POST request
-            const response = await fetch(
-                "http://localhost:3000/issues",
+            const newIssue = await createIssue(
                 {
-                    method: "POST",
-                    headers:{
-                        "Content-Type": "application/json",
-                        //send auth token
-                        Authorization: `Bearer ${token}`
-                    },
-                    //convert value forms to json
-                    body: JSON.stringify({
-                        title,
-                        description,
-                        category
-                    })
-                }
+                    title,
+                    description,
+                    category,
+                },
+                token
             )
-            if(!response.ok){
-                if(response.status === 401){
-                    throw new Error(
-                        "Your session has expired. Please log in again"
-                    )
-                }
-                throw new Error("Unable to create issue")
-            }
-            const newIssue = await response.json()
-            //notify new issue, update issue list, close this form
+            //Tell app.jsx issue was created
             onIssueCreated(newIssue)
         } catch(error){
             setErrorMessage(error.message)

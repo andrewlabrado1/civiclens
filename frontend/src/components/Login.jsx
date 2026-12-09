@@ -1,4 +1,5 @@
 import {useState} from "react"
+import { loginUser } from "../services/api"
 
 function Login({ onLoginSuccess }){
     //store the email
@@ -19,39 +20,18 @@ function Login({ onLoginSuccess }){
         setIsSubmitting(true)
 
         try{
-            //send login request to express
-            const response = await fetch(
-                "http://localhost:3000/auth/login",
-            {
-                method: "POST",
+            // Use API service
+            const data = await loginUser(email, password)
 
-                headers:{
-                    "Content-Type": "application/json"
-                },
-
-                body: JSON.stringify({
-                    email,
-                    password
-                })
-            }
-            )
-            //convert the response to js data
-            const data = await response.json()
-            //check login fail
-            if(!response.ok){
-                throw new Error("Invalid email or password")
-            }
-            //did backend return token?
-            if(!data.token || !data.user){
-                throw new Error("Login response missing data")
-            }
-
+            //send jwt and user data to app.jsx
             onLoginSuccess(data)
-        } catch(error){
-            console.error("Login request failed:", error.message)
 
+        } catch(error){
+            // Display login errors
             setMessage(
-                "Unable to log in. Check your credentials and connection."
+                error instanceof TypeError
+                ? "Unable to connect to the server."
+                : error.message
             )
         } finally{
             setIsSubmitting(false)
@@ -60,7 +40,7 @@ function Login({ onLoginSuccess }){
 
     return (
         <section className="login-container">
-            <h2>Welcom Back</h2>
+            <h2>Welcome Back</h2>
             <p>Log in to your CivicLens account.</p>
 
             <form onSubmit={handleSubmit}>
@@ -80,7 +60,9 @@ function Login({ onLoginSuccess }){
                     />
                 </div>
                 <div>
-                    <label htmlFor="password"></label>
+                    <label htmlFor="password">
+                        Password
+                    </label>
                     <input
                         type="password"
                         id = "password"

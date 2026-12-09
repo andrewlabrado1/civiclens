@@ -1,81 +1,220 @@
 
-/* Main card container */
+
+
 .issue-card {
-    background-color: white;
-    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    border: 1px solid #dbe2ea;
     border-radius: 12px;
     padding: 24px;
-    margin-top: 24px;
+    margin: 0;
+
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.2s ease;
 }
 
-/* Issue heading */
+.issue-card:hover {
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+
 .issue-title {
-    font-size: 18px;
-    margin: 0 0 12px;
-    color: #1f2937;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px;
 }
 
-/*Issue description */
+
 .issue-description {
+    font-size: 15px;
     color: #475569;
     line-height: 1.6;
-    margin-bottom: 16px;
+    margin: 12px 0;
 }
 
-/*Issue category */
+
 .issue-category {
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 500;
     color: #64748b;
+    margin: 12px 0;
 }
 
-/* Status label */
+
+.issue-details-link {
+    display: inline-block;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.issue-details-link:hover {
+    text-decoration: underline;
+}
+
+
+
 .issue-status {
     display: inline-block;
-    background-color: #dbeafe;
-    color: #1d4ed8;
     padding: 6px 12px;
     border-radius: 20px;
     font-size: 12px;
     font-weight: 600;
 }
 
-/* container for issue actions */
-.issue-actions{
-    display: flex;
-    gap: 12px;
-    margin-top: 16px;
+
+.status-open {
+    background: #fee2e2;
+    color: #b91c1c;
 }
 
-/* issue owned by this user */
-.issue-owner{
+
+.status-in-progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+
+.status-resolved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+
+
+.issue-voting {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 16px;
+    margin-top: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.issue-vote-count {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+
+.issue-vote-button {
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+
+.issue-vote-button.is-voted {
+    background: #dbeafe;
+    border-color: #2563eb;
+    color: #1d4ed8;
+}
+
+.issue-vote-button:not(:disabled):hover {
+    border-color: #2563eb;
+}
+
+.issue-vote-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+
+.issue-owner {
     color: #15803d;
     font-size: 13px;
     font-weight: 600;
-    margin-top: 16px;
-    margin-bottom: 0;
+    margin: 16px 0 8px;
 }
-/* edit button */
-.issue-edit-button{
-    background-color: white;
+
+.issue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+
+.issue-edit-button {
+    background: #ffffff;
     color: #2563eb;
     border: 1px solid #2563eb;
-    border-radius: 6px;
-    padding: 8px 16px;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-weight: 600;
     cursor: pointer;
 }
 
-/* delete button */
-.issue-delete-button{
-    background-color: white;
+
+.issue-delete-button {
+    background: #ffffff;
     color: #dc2626;
     border: 1px solid #dc2626;
-    border-radius: 6px;
-    padding: 8px 16px;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-weight: 600;
     cursor: pointer;
 }
 
-/* not yet enaled styling */
-.issue-actions button:disabled{
+.issue-edit-button:hover {
+    background: #eff6ff;
+}
+
+.issue-delete-button:hover {
+    background: #fef2f2;
+}
+
+
+.issue-edit-form {
+    margin-top: 16px;
+}
+
+.issue-edit-form label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.issue-edit-form select {
+    max-width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.issue-actions button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+
+.issue-card button:focus-visible,
+.issue-card a:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+
+@media (max-width: 600px) {
+    .issue-card {
+        padding: 18px;
+    }
+
+    .issue-title {
+        font-size: 18px;
+    }
+
+    .issue-actions {
+        gap: 8px;
+    }
 }

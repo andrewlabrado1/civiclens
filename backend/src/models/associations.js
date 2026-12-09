@@ -1,5 +1,6 @@
 const User = require("./User")
 const Issue = require("./Issue")
+const IssueVote = require("./IssueVote")
 
 // one user can create many issues
 User.hasMany(Issue, {
@@ -13,4 +14,22 @@ Issue.belongsTo(User, {
     onDelete: "SET NULL"
 })
 
-module.exports = { User, Issue }
+//A user can cast many votes
+User.hasMany(IssueVote, {
+    foreignKey: "userId",
+    onDelete: "CASCADE"
+})
+
+//Each vote belongs to one user
+IssueVote.belongsTo(User, {
+    foreignKey: "userId",
+    onDelete: "CASCADE"
+})
+
+//Each vote belons to one issue
+IssueVote.belongsTo(Issue, {
+    foreignKey: "IssueId",
+    onDelete: "CASCADE"
+})
+
+module.exports = { User, Issue, IssueVote }
